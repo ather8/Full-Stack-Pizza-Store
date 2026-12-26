@@ -1,7 +1,6 @@
 import os
 import logging
-from google import genai
-from google.genai.errors import APIError
+import httpx
 from sqlalchemy import text
 from dotenv import load_dotenv
 
@@ -9,10 +8,14 @@ load_dotenv()
 
 logger = logging.getLogger("uvicorn.error")
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+FREEMODEL_URL = "https://freemodel.in/v1/chat/completions"
+FREEMODEL_API_KEY = os.getenv("FREEMODEL_API_KEY", "")
+FREEMODEL_MODEL = os.getenv("FREEMODEL_MODEL", "deepseek-v4.1-flash-1017")
+
+client = httpx.Client(timeout=30)
 
 # Template definitions — pre-written, pre-validated SQL
-# Gemini never generates these, only selects which one to use
+# The model never generates these, only selects which one to use
 TEMPLATES = {
     "top_selling_products": {
         "description": "Top selling pizzas by quantity in a time period",
@@ -100,17 +103,17 @@ TEMPLATES = {
 
 
 class LLMQuotaExceededError(Exception):
-    """Raised when the Gemini API quota/rate limit has been exhausted."""
+    """Raised when the FreeModel API quota/rate limit has been exhausted."""
     pass
 
 
 class LLMUnavailableError(Exception):
-    """Raised for other non-quota Gemini API failures (auth, server errors, etc.)."""
+    """Raised for other non-quota FreeModel API failures (auth, server errors, etc.)."""
     pass
 
 
 def classify_intent(question: str) -> str | None:
-    # Build a prompt that shows Gemini the templates and asks it to pick one
+    # Build a prompt that shows the model the templates and asks it to pick one
     template_descriptions = "\n".join([
         f"- {key}: {value['description']}\n  Examples: {', '.join(value['examples'])}"
         for key, value in TEMPLATES.items()
@@ -127,22 +130,33 @@ If none match, reply with: none
 Do not explain, do not add punctuation. Just the key."""
 
     try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
+        response = client.post(
+            FREEMODEL_URL,
+            headers={"Authorization": f"Bearer {FREEMODEL_API_KEY}"},
+            json={
+                "model": FREEMODEL_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
+            },
         )
-    except APIError as e:
-        if e.code == 429:
-            logger.warning(f"Gemini quota/rate limit exceeded: {e}")
+        response.raise_for_status()
+        intent = response.json()["choices"][0]["message"]["content"].strip().lower()
+    except httpx.HTTPStatusError as e:
+        code = e.response.status_code
+        # 402: free tokens used up, 429: too many requests
+        if code in (402, 429):
+            logger.warning(f"FreeModel quota/rate limit exceeded ({code})")
             raise LLMQuotaExceededError(
                 "The AI query service has hit its usage quota. Please try again later."
             ) from e
-        logger.error(f"Gemini API error ({e.code}): {e}")
+        logger.error(f"FreeModel API error ({code})")
         raise LLMUnavailableError(
             "The AI query service is temporarily unavailable. Please try again shortly."
         ) from e
-
-    intent = response.text.strip().lower()
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+        logger.error(f"FreeModel request failed: {type(e).__name__}")
+        raise LLMUnavailableError(
+            "The AI query service is temporarily unavailable. Please try again shortly."
+        ) from e
 
     if intent not in TEMPLATES:
         return None

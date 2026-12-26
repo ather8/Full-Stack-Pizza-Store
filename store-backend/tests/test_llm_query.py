@@ -1,26 +1,23 @@
 """Tests for the natural-language query feature.
 
-Gemini is never called: the module-level client is replaced with a fake.
+FreeModel is never called: the module-level client is replaced with a fake.
 The SQL templates are Postgres-specific, so the endpoint tests mock the
 database step too and focus on routing, error mapping and access control.
 """
-from types import SimpleNamespace
-
+import httpx
 import pytest
-from google.genai.errors import APIError
 
 import main
 from ml import llm_query
 from schema import Roles
 
 
-def _fake_client(reply_text=None, error=None):
-    def generate_content(model, contents):
-        if error is not None:
-            raise error
-        return SimpleNamespace(text=reply_text)
+def _fake_client(reply_text=None, status=200):
+    def handler(request):
+        body = {"choices": [{"message": {"content": reply_text}}]}
+        return httpx.Response(status, json=body)
 
-    return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    return httpx.Client(transport=httpx.MockTransport(handler))
 
 
 # --- classify_intent -------------------------------------------------------
@@ -42,16 +39,16 @@ def test_classify_intent_rejects_anything_not_a_known_template(monkeypatch, repl
     assert llm_query.classify_intent("anything") is None
 
 
-def test_classify_intent_maps_429_to_quota_error(monkeypatch):
-    error = APIError(429, {"error": {"message": "quota"}})
-    monkeypatch.setattr(llm_query, "client", _fake_client(error=error))
+@pytest.mark.parametrize("status", [402, 429])
+def test_classify_intent_maps_quota_statuses(monkeypatch, status):
+    monkeypatch.setattr(llm_query, "client", _fake_client(status=status))
     with pytest.raises(llm_query.LLMQuotaExceededError):
         llm_query.classify_intent("q")
 
 
-def test_classify_intent_maps_other_api_errors_to_unavailable(monkeypatch):
-    error = APIError(500, {"error": {"message": "boom"}})
-    monkeypatch.setattr(llm_query, "client", _fake_client(error=error))
+@pytest.mark.parametrize("status, reply", [(500, "none"), (401, "none"), (200, None)])
+def test_classify_intent_maps_other_failures_to_unavailable(monkeypatch, status, reply):
+    monkeypatch.setattr(llm_query, "client", _fake_client(reply, status))
     with pytest.raises(llm_query.LLMUnavailableError):
         llm_query.classify_intent("q")
 

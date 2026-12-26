@@ -36,8 +36,8 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 
 **LLM Integration**
 
-- Natural language query interface powered by Google Gemini
-- Template-based intent classification — Gemini classifies intent, pre-written SQL executes
+- Natural language query interface powered by an LLM through FreeModel
+- Template-based intent classification — the LLM classifies intent, pre-written SQL executes
 - Read-only PostgreSQL user as database-level security layer
 - Three independent security layers: role enforcement, keyword validation, DB permissions
 
@@ -59,7 +59,7 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 | Auth       | JWT, bcrypt, OAuth2                   |
 | Scheduling | GitHub Actions (daily demo sales)     |
 | ML         | XGBoost, Scikit-learn, Pandas         |
-| LLM        | Google Gemini API                     |
+| LLM        | FreeModel API                         |
 | Frontend   | React, TypeScript, Tailwind CSS, Vite |
 | DevOps     | Docker, Docker Compose                |
 
@@ -106,7 +106,7 @@ cd store-backend
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-# Create .env with DATABASE_URL, LLM_DATABASE_URL, GEMINI_API_KEY, SECRET_KEY
+# Create .env with DATABASE_URL, LLM_DATABASE_URL, FREEMODEL_API_KEY, SECRET_KEY
 uvicorn main:app --reload
 ```
 

@@ -222,13 +222,13 @@ def seed(days_back: int = DAYS_BACK):
 def poisson_sample(lam: float) -> int:
     """Simple Poisson sampler (Knuth's algorithm) so we don't need numpy."""
     import math
-    l = math.exp(-lam)
+    limit = math.exp(-lam)
     k = 0
     p = 1.0
     while True:
         k += 1
         p *= random.random()
-        if p <= l:
+        if p <= limit:
             return k - 1
 
 

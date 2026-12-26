@@ -11,7 +11,7 @@ const features = [
     {
         icon: MessageSquare,
         title: 'AI Query Assistant',
-        desc: 'Ask questions about sales in plain English — powered by Gemini with secure, template-based SQL generation.',
+        desc: 'Ask questions about sales in plain English — an LLM picks from secure, pre-written SQL templates.',
     },
     {
         icon: Package,
@@ -117,7 +117,7 @@ export default function LandingPage() {
             {/* Footer */}
             <footer className="border-t border-gray-800 py-8">
                 <div className="max-w-6xl mx-auto px-8 flex items-center justify-between text-sm text-gray-500">
-                    <p>FastAPI · React · PostgreSQL · XGBoost · Gemini API</p>
+                    <p>FastAPI · React · PostgreSQL · XGBoost · FreeModel API</p>
                     <a
                         href="https://github.com/ather8/pizza-store"
                         target="_blank"

@@ -1,9 +1,9 @@
 """Shared fixtures.
 
-The app reads its configuration (database URLs, JWT secret, Gemini key) at
+The app reads its configuration (database URLs, JWT secret, FreeModel key) at
 import time, so the environment is set up BEFORE anything from the app is
 imported. Tests run against a throwaway SQLite file, never the real database,
-and never call the real Gemini API.
+and never call the real FreeModel API.
 """
 import os
 import tempfile
@@ -14,7 +14,7 @@ _db_url = f"sqlite:///{_tmp_dir}/test.db"
 os.environ["DATABASE_URL"] = _db_url
 os.environ["LLM_DATABASE_URL"] = _db_url
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
-os.environ["GEMINI_API_KEY"] = "test-key"
+os.environ["FREEMODEL_API_KEY"] = "test-key"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
