@@ -80,7 +80,6 @@ PizzaStore/
 │       ├── prepare_data.py     # Feature engineering pipeline
 │       ├── train.py            # Model training with hyperparameter search
 │       ├── predict.py          # 7-day recursive forecasting
-│       ├── retrain_pipeline.py # Rebuilds dataset + retrains + reloads model
 │       ├── llm_query.py        # Intent classification + SQL templates
 │       └── seed_transactions.py  # Dev data seeding script
 └── store-frontend/
