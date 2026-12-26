@@ -7,12 +7,12 @@ load_dotenv()
 
 # Main engine — full privileges
 DATABASE_URL = os.getenv("DATABASE_URL")
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autocommit=False , autoflush=False)
 
 # Read-only engine — LLM queries only
 LLM_DATABASE_URL = os.getenv("LLM_DATABASE_URL")
-llm_engine = create_engine(LLM_DATABASE_URL)
+llm_engine = create_engine(LLM_DATABASE_URL, pool_pre_ping=True)
 LLMSessionLocal = sessionmaker(bind=llm_engine)
 
 Base = declarative_base()

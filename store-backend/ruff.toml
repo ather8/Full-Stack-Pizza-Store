@@ -1,0 +1,2 @@
+# Defaults (pyflakes + core pycodestyle errors). Tighten later if you want.
+extend-exclude = ["venv", "ml/data"]
