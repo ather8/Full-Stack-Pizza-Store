@@ -149,4 +149,4 @@ FastAPI auto-generates interactive API docs at `http://localhost:8000/docs`
 
 ## Author
 
-Ather Sayed — [LinkedIn](https://www.linkedin.com/in/ather-sayed/) | [GitHub](https://github.com/ather-sayed)
+Ather Sayed — [LinkedIn](https://www.linkedin.com/in/ather-sayed/) | [GitHub](https://github.com/ather8)
