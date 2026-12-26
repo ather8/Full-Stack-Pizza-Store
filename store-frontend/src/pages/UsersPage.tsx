@@ -26,7 +26,9 @@ export default function UsersPage() {
         getUsers().then(setUsers).finally(() => setLoading(false))
     }
 
-    useEffect(() => { fetchUsers() }, [])
+    useEffect(() => {
+        getUsers().then(setUsers).finally(() => setLoading(false))
+    }, [])
 
     const resetForm = () => {
         setName(''); setEmail(''); setPassword(''); setRole('Cashier'); setError('')

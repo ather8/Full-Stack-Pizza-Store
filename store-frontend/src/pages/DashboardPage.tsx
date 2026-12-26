@@ -16,12 +16,10 @@ export default function DashboardPage() {
             .finally(() => setLoading(false))
     }, [])
 
-    const today = new Date().toDateString()
-
-    const todayTransactions = useMemo(() =>
-        transactions.filter(t => new Date(t.created_at).toDateString() === today),
-        [transactions]
-    )
+    const todayTransactions = useMemo(() => {
+        const today = new Date().toDateString()
+        return transactions.filter(t => new Date(t.created_at).toDateString() === today)
+    }, [transactions])
 
     const todayRevenue = useMemo(() =>
         todayTransactions.reduce((sum, t) => sum + t.total, 0),

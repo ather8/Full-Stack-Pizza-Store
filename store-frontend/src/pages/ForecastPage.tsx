@@ -17,12 +17,6 @@ export default function ForecastPage() {
     }, [])
 
 
-    useEffect(() => {
-        setForecast(null)
-        setNotEnoughData('')
-        setError('')
-    }, [selectedId])
-    
 
     const handleForecast = async () => {
         if (!selectedId) return
@@ -65,7 +59,7 @@ export default function ForecastPage() {
                 <div className="flex flex-col sm:flex-row gap-3">
                     <select
                         value={selectedId ?? ''}
-                        onChange={(e) => setSelectedId(Number(e.target.value))}
+                        onChange={(e) => { setSelectedId(Number(e.target.value)); setForecast(null); setNotEnoughData(''); setError('') }}
                         className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
                     >
                         <option value="">Select a product...</option>

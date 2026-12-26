@@ -23,7 +23,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: null,
     role: null,
     })
-    const [authLoading, setAuthLoading] = useState(true)  // add this
+    const [authLoading, setAuthLoading] = useState(() => !!localStorage.getItem('token'))
 
     useEffect(() => {
         const token = localStorage.getItem('token')
@@ -39,9 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 localStorage.removeItem('token')
                 setAuth({ token: null, email: null, role: null })
             })
-            .finally(() => setAuthLoading(false))  // add this
-        } else {
-            setAuthLoading(false)  // add this
+            .finally(() => setAuthLoading(false))
         }
     }, [])
 
@@ -74,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
     const context = useContext(AuthContext)
     if (!context) throw new Error('useAuth must be used inside AuthProvider')
