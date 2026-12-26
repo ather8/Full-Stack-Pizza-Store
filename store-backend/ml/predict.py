@@ -3,6 +3,9 @@ import numpy as np
 import pickle
 from datetime import date, timedelta
 import math
+from pathlib import Path
+
+MODELS_DIR = Path(__file__).resolve().parent / "models"
 
 
 FEATURES = ['product_code', 'day_of_week', 'month', 'is_weekend',
@@ -11,8 +14,8 @@ FEATURES = ['product_code', 'day_of_week', 'month', 'is_weekend',
 _model = None
 _name_to_code = None
 
-def load_model(model_path='ml/models/forecast_model.pkl',
-                mapping_path='ml/models/product_mapping.pkl'):
+def load_model(model_path=MODELS_DIR / 'forecast_model.pkl',
+                mapping_path=MODELS_DIR / 'product_mapping.pkl'):
     global _model, _name_to_code
     _model = pickle.load(open(model_path, 'rb'))
     product_mapping = pickle.load(open(mapping_path, 'rb'))

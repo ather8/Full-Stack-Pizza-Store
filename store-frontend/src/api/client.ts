@@ -1,1 +1,1 @@
-export const BASE_URL = 'https://pizza-store-production.up.railway.app';
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';

@@ -11,7 +11,6 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 
 | Role    | Email               | Password   |
 | ------- | ------------------- | ---------- |
-| Admin   | admin@admin.com     | admin123   |
 | Manager | manager@manager.com | manager123 |
 | Cashier | cashier@cashier.com | cashier123 |
 
@@ -26,7 +25,7 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 - Inventory tracking with automatic stock deduction
 - Atomic bulk checkout (`POST /transactions/bulk`) — a multi-item cart is validated and committed as one all-or-nothing operation, so a mid-cart stock failure can't leave earlier lines charged
 - Price and product snapshots on transactions for auditability
-- Weekly automatic model retraining via APScheduler (Sundays at 3am), rebuilding the training dataset from live transactions and reloading the model in place
+- Demo sales history is topped up daily by a scheduled GitHub Actions job
 
 **Machine Learning**
 
@@ -58,7 +57,7 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 | Backend    | FastAPI, Python, SQLAlchemy           |
 | Database   | PostgreSQL                            |
 | Auth       | JWT, bcrypt, OAuth2                   |
-| Scheduling | APScheduler (weekly model retrain)    |
+| Scheduling | GitHub Actions (daily demo sales)     |
 | ML         | XGBoost, Scikit-learn, Pandas         |
 | LLM        | Google Gemini API                     |
 | Frontend   | React, TypeScript, Tailwind CSS, Vite |
@@ -69,7 +68,7 @@ A production-style restaurant management platform built with FastAPI, React, Pos
 ```
 PizzaStore/
 ├── store-backend/
-│   ├── main.py             # App setup, CORS, retrain scheduler, /query endpoint
+│   ├── main.py             # App setup, CORS, /query endpoint
 │   ├── model.py            # SQLAlchemy models
 │   ├── schema.py           # Pydantic schemas
 │   ├── auth.py             # JWT, password hashing, role enforcement, bootstrap logic
@@ -116,7 +115,7 @@ uvicorn main:app --reload
 ```bash
 cd store-frontend
 npm install
-# Update src/api/client.ts with your backend URL
+# Set VITE_API_URL to your backend URL (defaults to http://localhost:8000)
 npm run dev
 ```
 
@@ -127,7 +126,11 @@ npm run dev
 python ml/train.py
 
 # Seed development data
-python -m ml.seed_transactions
+python seed_products.py
+python seed_transactions.py
+
+# Fill recent days with demo sales (run daily by GitHub Actions)
+python top_up_sales.py
 ```
 
 ## API Documentation

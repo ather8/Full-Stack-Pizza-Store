@@ -1,64 +1,44 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from contextlib import asynccontextmanager
-from apscheduler.schedulers.background import BackgroundScheduler
-import logging
+import os
 
 from database import engine, Base, get_llm_db
 from schema import Roles
 from auth import require_role
-from ml.retrain_pipeline import run_full_retrain
 from ml.llm_query import (
     classify_intent, execute_template, format_response,
     OUT_OF_SCOPE_MESSAGE, LLMQuotaExceededError, LLMUnavailableError
 )
 from routers import users, products, transactions
 
-logger = logging.getLogger("uvicorn.error")
-
-scheduler = BackgroundScheduler()
-
-
-def scheduled_retrain_job():
-    try:
-        result = run_full_retrain()
-        logger.info(f"[weekly retrain] Success: {result}")
-    except Exception as e:
-        logger.error(f"[weekly retrain] Failed: {e}")
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # --- startup ---
-    scheduler.add_job(scheduled_retrain_job, 'cron', day_of_week='sun', hour=3)
-    scheduler.start()
-    logger.info("Scheduler started.")
-
-    yield  # app runs here
-
-    # --- shutdown ---
-    scheduler.shutdown()
-    logger.info("Scheduler shut down.")
-
 
 # Create tables
 Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
+
+# Comma-separated list of frontend addresses allowed to call the API
+CORS_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "https://pizza-store-frontend-ruby.vercel.app"
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+def root():
+    return {"message": "PizzaStore API is operational", "docs": "/docs"}
 
 
 # Resource routers — CRUD for users/auth, products, transactions/forecast
